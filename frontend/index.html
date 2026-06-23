@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My K8s App</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; }
+    input, button { padding: 8px; font-size: 14px; }
+    li { padding: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Items List</h1>
+  <input type="text" id="itemName" placeholder="Enter item name">
+  <button onclick="addItem()">Add Item</button>
+  <ul id="itemsList"></ul>
+
+  <script>
+    const BACKEND_URL = 'http://192.168.49.2:31443';
+
+    async function loadItems() {
+      const res = await fetch(BACKEND_URL + '/items');
+      const items = await res.json();
+      const list = document.getElementById('itemsList');
+      list.innerHTML = '';
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item.name;
+        list.appendChild(li);
+      });
+    }
+
+    async function addItem() {
+      const name = document.getElementById('itemName').value;
+      if (!name) return;
+      await fetch(BACKEND_URL + '/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      document.getElementById('itemName').value = '';
+      loadItems();
+    }
+
+    loadItems();
+  </script>
+</body>
+</html>
